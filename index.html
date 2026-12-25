@@ -61,14 +61,14 @@ $("now").textContent=fee?"Current price: "+fee+" EGP":closed;
 $("fee").textContent=fee?"Amount to transfer: "+fee+" EGP":"";
 if(!fee){$("next").disabled=true;$("next").textContent=closed}
 let due=fee,free=false;
-const setDue=pct=>{due=Math.round(fee*(100-pct)/100);free=!!fee&&!due;
+const setDue=pct=>{due=pct?Math.min(fee,Math.round(600*(100-pct)/100)):fee;free=!!fee&&!due;
  $("fee").textContent=fee?"Amount to transfer: "+due+" EGP":"";
  $("receipt").required=!free;document.querySelectorAll("[name=payment]").forEach(r=>r.required=!free)};
 $("promo").oninput=()=>{setDue(0);$("pm").textContent=""};
 $("apply").onclick=async()=>{const c=$("promo").value.trim();if(!c)return;$("pm").textContent="Checking…";
  try{const r=await(await fetch(CONFIG.endpoint+"?promo="+encodeURIComponent(c))).json();
   if(c!==$("promo").value.trim())return;
-  setDue(r.ok?r.percent:0);$("pm").textContent=r.ok?"Code applied: extra "+r.percent+"% off":"This code is not valid."}
+  setDue(r.ok?r.percent:0);$("pm").textContent=!r.ok?"This code is not valid.":due<fee||!fee?"Code applied: "+r.percent+"% off the full price (600 EGP)":"The current price is already lower than your code price."}
  catch(x){$("pm").textContent="Could not check the code. Try again."}};
 $("university").onchange=e=>{const y=e.target.value.startsWith("Other");$("ob").hidden=!y;$("other").required=y};
 $("next").onclick=()=>{const a=document.querySelector("[name=agree]:checked"),p=document.querySelector("[name=ph]:checked");
